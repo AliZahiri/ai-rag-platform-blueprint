@@ -105,6 +105,31 @@ class QdrantRestoreDrillTests(unittest.TestCase):
         with self.assertRaises(drill.DrillError):
             drill.validate_collection_name("knowledge/production", label="collection")
 
+    def test_request_timeout_must_be_positive_and_finite(self):
+        for timeout in (0, -1, float("nan"), float("inf"), float("-inf"), True):
+            with self.subTest(timeout=timeout):
+                with self.assertRaisesRegex(drill.DrillError, "positive finite"):
+                    drill.QdrantClient("http://qdrant:6333", timeout_seconds=timeout)
+
+    def test_ready_timeout_must_be_positive_and_finite_before_network_calls(self):
+        requests = []
+        opener = lambda request, timeout: requests.append(request)
+        source = drill.QdrantClient("http://source:6333", opener=opener)
+        target = drill.QdrantClient("http://target:6333", opener=opener)
+
+        for timeout in (0, -1, float("nan"), float("inf"), float("-inf"), True):
+            with self.subTest(timeout=timeout):
+                with self.assertRaisesRegex(drill.DrillError, "positive finite"):
+                    drill.restore_observation(
+                        source,
+                        target,
+                        source_collection="knowledge",
+                        target_collection="knowledge",
+                        ready_timeout_seconds=timeout,
+                    )
+
+        self.assertEqual([], requests)
+
 
 if __name__ == "__main__":
     unittest.main()

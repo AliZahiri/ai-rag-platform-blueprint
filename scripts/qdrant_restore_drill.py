@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
 import time
@@ -38,6 +39,21 @@ class QdrantHttpError(DrillError):
         super().__init__(f"Qdrant returned HTTP {status}")
 
 
+def validate_timeout(value: float, *, label: str) -> float:
+    try:
+        finite = math.isfinite(value) if not isinstance(value, bool) else False
+    except (OverflowError, TypeError):
+        finite = False
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not finite
+        or value <= 0
+    ):
+        raise DrillError(f"{label} must be a positive finite number")
+    return value
+
+
 def normalize_endpoint(value: str) -> str:
     parsed = urlsplit(value)
     if (
@@ -66,8 +82,7 @@ class QdrantClient:
         timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
         opener: Callable[..., Any] = urlopen,
     ) -> None:
-        if isinstance(timeout_seconds, bool) or timeout_seconds <= 0:
-            raise DrillError("timeout must be a positive number")
+        validate_timeout(timeout_seconds, label="timeout")
         self.endpoint = normalize_endpoint(endpoint)
         self.timeout_seconds = timeout_seconds
         self.opener = opener
@@ -233,8 +248,7 @@ def restore_observation(
 ) -> dict[str, object]:
     if source.endpoint == target.endpoint:
         raise DrillError("source and restore endpoints must differ")
-    if isinstance(ready_timeout_seconds, bool) or ready_timeout_seconds <= 0:
-        raise DrillError("ready timeout must be a positive number")
+    validate_timeout(ready_timeout_seconds, label="ready timeout")
 
     source_info = source.collection_info(source_collection)
     expected_count = source.point_count(source_collection)

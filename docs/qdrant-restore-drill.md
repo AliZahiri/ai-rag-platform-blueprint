@@ -8,6 +8,8 @@ The target service is deliberately isolated in the `restore-drill` Compose
 profile. The CLI rejects equal source and target endpoints, rejects a pre-existing
 target collection, and never deletes collections or snapshots. Do not point the
 restore URL at a shared or production Qdrant instance.
+Request and readiness timeouts must be positive finite numbers; non-finite values
+are rejected before any Qdrant API call.
 
 ## Prerequisites
 

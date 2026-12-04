@@ -99,6 +99,34 @@ class LiteLlmRouteContractTests(unittest.TestCase):
         self.assertIn("routes must be a non-empty list", report["errors"])
         self.assertIn("workloads must be a non-empty list", report["errors"])
 
+    def test_json_cli_reports_dangling_fallback_without_traceback(self):
+        config = copy.deepcopy(self.config)
+        config["routes"][0]["fallbacks"] = ["missing-route"]
+        with tempfile.TemporaryDirectory() as temp_dir:
+            config_path = Path(temp_dir) / "invalid-fallback.json"
+            config_path.write_text(json.dumps(config), encoding="utf-8")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/litellm_route_contract.py",
+                    "--config",
+                    str(config_path),
+                    "--json",
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+
+        report = json.loads(result.stdout)
+        self.assertEqual(1, result.returncode)
+        self.assertFalse(report["ok"])
+        self.assertIn(
+            "rag-default: fallback missing-route is not defined as a route alias",
+            report["errors"],
+        )
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

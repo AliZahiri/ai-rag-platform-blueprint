@@ -125,6 +125,10 @@ def validate_workload_contracts(config: dict[str, Any]) -> list[str]:
         if route_alias not in routes:
             continue
         for candidate in _fallback_chain(route_alias, routes):
+            if candidate not in routes:
+                # Keep malformed fallback references reportable without turning
+                # the validation command into an uncaught KeyError.
+                continue
             errors.extend(
                 _route_violations(
                     candidate,

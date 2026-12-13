@@ -6,6 +6,12 @@ from scripts.provider_liveness_probe import probe_provider_liveness, validate_pr
 class _Response:
     status = 204
 
+    def __init__(self):
+        self.closed = False
+
+    def close(self):
+        self.closed = True
+
 
 class ProviderLivenessProbeTests(unittest.TestCase):
     def test_disabled_probe_never_calls_opener(self):
@@ -15,8 +21,10 @@ class ProviderLivenessProbeTests(unittest.TestCase):
         self.assertEqual({"status": "skipped", "reason": "probe_is_opt_in"}, probe_provider_liveness("https://provider.example/health", opener=fail_if_called))
 
     def test_enabled_probe_returns_structured_health(self):
-        result = probe_provider_liveness("https://provider.example/health", enabled=True, opener=lambda request, timeout: _Response())
+        response = _Response()
+        result = probe_provider_liveness("https://provider.example/health", enabled=True, opener=lambda request, timeout: response)
         self.assertEqual({"status": "healthy", "status_code": 204}, result)
+        self.assertTrue(response.closed)
 
     def test_credential_bearing_endpoint_is_rejected_without_network(self):
         endpoint = "https://token@provider.example/health?api_key=secret"

@@ -31,6 +31,11 @@ class ProviderLivenessProbeTests(unittest.TestCase):
         self.assertIn("endpoint_must_not_contain_credentials_or_parameters", validate_probe_endpoint(endpoint))
         self.assertEqual("invalid", probe_provider_liveness(endpoint, enabled=True).get("status"))
 
+    def test_malformed_ipv6_endpoint_is_rejected_without_raising(self):
+        endpoint = "https://[::1"
+        self.assertIn("http_endpoint_is_required", validate_probe_endpoint(endpoint))
+        self.assertEqual("invalid", probe_provider_liveness(endpoint, enabled=True).get("status"))
+
     def test_timeout_is_bounded(self):
         with self.assertRaises(ValueError):
             probe_provider_liveness("https://provider.example/health", enabled=True, timeout_seconds=11)

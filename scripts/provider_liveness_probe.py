@@ -6,9 +6,13 @@ from urllib.request import Request, urlopen
 
 
 def validate_probe_endpoint(endpoint: str) -> tuple[str, ...]:
-    parsed = urlsplit(endpoint)
+    try:
+        parsed = urlsplit(endpoint)
+        hostname = parsed.hostname
+    except ValueError:
+        return ("http_endpoint_is_required",)
     violations: list[str] = []
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+    if parsed.scheme not in {"http", "https"} or not hostname:
         violations.append("http_endpoint_is_required")
     if parsed.username or parsed.password or parsed.query or parsed.fragment:
         violations.append("endpoint_must_not_contain_credentials_or_parameters")

@@ -24,9 +24,15 @@ def probe_provider_liveness(endpoint: str, *, enabled: bool = False, timeout_sec
     if isinstance(timeout_seconds, bool) or not 0 < timeout_seconds <= 10:
         raise ValueError("timeout must be greater than zero and at most ten seconds")
     request = Request(endpoint, method="HEAD")
+    response = None
     try:
         response = opener(request, timeout=timeout_seconds)
         status_code = int(getattr(response, "status", 0))
     except Exception as error:
         return {"status": "unavailable", "error_type": type(error).__name__}
+    finally:
+        if response is not None:
+            close = getattr(response, "close", None)
+            if callable(close):
+                close()
     return {"status": "healthy" if 200 <= status_code < 400 else "unhealthy", "status_code": status_code}

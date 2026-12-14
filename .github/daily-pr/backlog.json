@@ -1519,6 +1519,18 @@
     "portfolio_reason": "Turns provider liveness into reviewable, time-bounded evidence and reinforces the repository's opt-in, metadata-only probe model.",
     "test_instructions": "Run python3 -m unittest discover -s tests and confirm recent HTTPS observations pass while stale, duplicate, malformed, and non-finite observations fail.",
     "change_kind": "docs-and-code"
+  },
+  {
+    "id": "citation-evidence-redaction-contract",
+    "title": "Add citation evidence redaction contract",
+    "files": [
+      {"path": "docs/daily/citation-evidence-redaction-contract.md", "kind": "document", "content": "Citation evidence should prove source traceability without copying sensitive source content into logs or release artifacts. This offline contract validates unique citation and source identifiers and rejects snippet, prompt, or response-body fields. It checks metadata only and does not inspect a corpus."},
+      {"path": "scripts/citation_evidence_redaction.py", "content": "from __future__ import annotations\n\n\ndef citation_evidence_redaction_violations(records: object) -> tuple[str, ...]:\n    if not isinstance(records, list) or not records:\n        return ('citation_records_must_be_a_non_empty_list',)\n    violations: list[str] = []\n    seen: set[str] = set()\n    forbidden = {'snippet', 'prompt', 'response_body'}\n    for position, record in enumerate(records):\n        prefix = f'record_{position}'\n        if not isinstance(record, dict):\n            violations.append(f'{prefix}:record_must_be_an_object')\n            continue\n        citation_id, source_id = record.get('citation_id'), record.get('source_id')\n        if not isinstance(citation_id, str) or not citation_id.strip():\n            violations.append(f'{prefix}:citation_id_is_required')\n        elif citation_id in seen:\n            violations.append(f'{prefix}:citation_id_must_be_unique')\n        else:\n            seen.add(citation_id)\n        if not isinstance(source_id, str) or not source_id.strip():\n            violations.append(f'{prefix}:source_id_is_required')\n        leaked = sorted(forbidden.intersection(record))\n        if leaked:\n            violations.append(f'{prefix}:evidence_contains_forbidden_content_fields')\n    return tuple(violations)\n"},
+      {"path": "tests/test_citation_evidence_redaction.py", "content": "import unittest\n\nfrom scripts.citation_evidence_redaction import citation_evidence_redaction_violations\n\n\nclass CitationEvidenceRedactionTests(unittest.TestCase):\n    def test_metadata_only_citation_passes(self):\n        record = {'citation_id': 'cite-1', 'source_id': 'handbook/api', 'page': 4}\n        self.assertEqual((), citation_evidence_redaction_violations([record]))\n\n    def test_duplicate_missing_and_content_bearing_records_fail(self):\n        record = {'citation_id': 'cite-1', 'source_id': '', 'snippet': 'secret'}\n        violations = citation_evidence_redaction_violations([record, record])\n        self.assertIn('record_0:source_id_is_required', violations)\n        self.assertIn('record_0:evidence_contains_forbidden_content_fields', violations)\n        self.assertIn('record_1:citation_id_must_be_unique', violations)\n"}
+    ],
+    "portfolio_reason": "Protects citation traceability from becoming an accidental source-content exfiltration path in logs and evaluation artifacts.",
+    "test_instructions": "Run python3 -m unittest discover -s tests and confirm metadata-only citations pass while duplicate, missing, or content-bearing records fail.",
+    "change_kind": "docs-and-code"
   }
 ]
 }

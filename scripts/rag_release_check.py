@@ -27,6 +27,7 @@ GATE_SCRIPTS = {
     "index-replica-consistency": "index_replica_consistency.py",
     "litellm-preflight": "litellm_preflight.py",
     "litellm-route-contract": "litellm_route_contract.py",
+    "provider-probe-observation": "provider_probe_observation.py",
     "response-safety": "response_safety_classification.py",
     "retrieval-prompt-injection": "retrieval_prompt_injection.py",
     "retrieval-evaluation": "retrieval_evaluation.py",

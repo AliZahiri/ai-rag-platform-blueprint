@@ -10,4 +10,4 @@ Turns provider liveness into reviewable, time-bounded evidence and reinforces th
 
 ## Validation
 
-Run python3 -m unittest discover -s tests and confirm recent HTTPS observations pass while stale, duplicate, malformed, and non-finite observations fail.
+Run `python3 scripts/provider_probe_observation.py examples/provider-probe-observation.example.json --now 2026-09-05T12:00:00Z` or `python3 scripts/rag_release_check.py examples/release-checks.example.json`. Confirm recent HTTPS observations pass while stale, duplicate, malformed, credential-bearing, and non-finite observations fail. The gate is offline and records metadata only; it never performs the probe itself.

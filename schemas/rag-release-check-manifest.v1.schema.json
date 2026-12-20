@@ -44,6 +44,7 @@
               "index-replica-consistency",
               "litellm-preflight",
               "litellm-route-contract",
+              "provider-probe-observation",
               "response-safety",
               "retrieval-evaluation",
               "retrieval-prompt-injection",

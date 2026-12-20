@@ -8,7 +8,9 @@ states otherwise.
 
 ## [Unreleased]
 
-No unreleased changes.
+- Added the offline `provider-probe-observation` release gate, including a
+  structured CLI, example evidence, and schema integration. It validates
+  reviewed HTTPS probe metadata without contacting providers.
 
 ## [0.4.2] - 2026-11-24
 

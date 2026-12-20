@@ -1,0 +1,11 @@
+{
+  "observations": [
+    {
+      "provider": "primary",
+      "endpoint": "https://provider.example/health",
+      "status_code": 200,
+      "latency_ms": 42.5,
+      "observed_at": "2026-09-05T11:59:00Z"
+    }
+  ]
+}

@@ -15,8 +15,8 @@ python3 scripts/rag_release_check.py examples/release-checks.example.json
 Paths passed in each check's `args` are resolved from the manifest directory.
 The example covers route validation, LiteLLM workload and fallback contracts, citation freshness, evaluation dataset
 provenance, evaluation regression, retrieval prompt-injection containment,
-response-safety classification, retention, vector backup verification, and
-multi-replica index consistency.
+response-safety classification, retention, provider probe observation evidence,
+vector backup verification, and multi-replica index consistency.
 
 ## Manifest contract
 

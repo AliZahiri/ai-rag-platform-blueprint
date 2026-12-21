@@ -11,6 +11,8 @@ states otherwise.
 - Added the offline `provider-probe-observation` release gate, including a
   structured CLI, example evidence, and schema integration. It validates
   reviewed HTTPS probe metadata without contacting providers.
+- Added an opt-in GPU node probe with bounded `nvidia-smi` execution and
+  metadata-only output; default CI remains offline.
 
 ## [0.4.2] - 2026-11-24
 

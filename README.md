@@ -132,6 +132,7 @@ model provider by default.
 | Evaluation provenance | `scripts/rag_evaluation_dataset_provenance.py` | Whether evaluation cases are traceable to recent, immutable source evidence |
 | Evaluation regression | `scripts/rag_evaluation_regression.py` | Whether groundedness, citation precision, and answer relevance remain within the approved regression budget |
 | GPU node readiness | `scripts/gpu_node_readiness.py` | Whether inference-node evidence covers runtime readiness, consistent immutable fleet images, rollback, and freshness |
+| Opt-in GPU node probe | `scripts/gpu_node_probe.py --enabled` | Bounded host metadata for an operational GPU observation; never runs by default |
 | Retrieval evaluation | `scripts/retrieval_evaluation.py` | Whether ranked retrieval evidence meets explicit Recall@k and MRR@k release thresholds |
 | Retrieval prompt injection | `scripts/retrieval_prompt_injection.py` | Whether instruction-bearing untrusted chunks are quarantined before model context |
 | Response safety | `scripts/response_safety_classification.py` | Whether release decisions match sufficiently confident safety classifications |
@@ -166,4 +167,4 @@ current lock set and controlled upgrade procedure.
 
 ## Next Iterations
 
-- Extend the GPU readiness evidence with a live, opt-in node probe when an operational environment is available.
+- Use the live, opt-in GPU node probe to collect host evidence when an operational environment is available.

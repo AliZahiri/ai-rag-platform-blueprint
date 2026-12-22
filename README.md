@@ -82,7 +82,8 @@ python3 scripts/chat_retention_policy_gate.py retention-policy.json
 See [the retention policy gate](docs/chat-retention-policy-gate.md) for its JSON
 contract, deterministic output, and CI use.
 
-Run the core offline gates together from a reviewed, versioned manifest:
+Run the core offline gates together from a reviewed, versioned manifest. Each
+gate is bounded to 30 seconds by default (configurable up to 300 seconds):
 
 ```bash
 python3 scripts/rag_release_check.py examples/release-checks.example.json

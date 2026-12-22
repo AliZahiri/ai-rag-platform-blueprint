@@ -16,6 +16,7 @@ SCHEMA_VERSION = 1
 MAX_CHECKS = 32
 MAX_ARGUMENTS_PER_CHECK = 64
 MAX_ARGUMENT_LENGTH = 4096
+MAX_TIMEOUT_SECONDS = 300
 CHECK_ID_PATTERN = re.compile(r"[a-z][a-z0-9-]{0,63}\Z")
 GATE_SCRIPTS = {
     "chat-retention": "chat_retention_policy_gate.py",
@@ -157,8 +158,15 @@ def run_release_checks(
     runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
 ) -> dict[str, object]:
     """Execute validated checks without a shell and return one aggregate report."""
-    if not isinstance(timeout_seconds, int) or isinstance(timeout_seconds, bool) or timeout_seconds < 1:
-        raise ValueError("timeout_seconds must be a positive integer")
+    if (
+        not isinstance(timeout_seconds, int)
+        or isinstance(timeout_seconds, bool)
+        or not 1 <= timeout_seconds <= MAX_TIMEOUT_SECONDS
+    ):
+        raise ValueError(
+            "timeout_seconds must be an integer between 1 and "
+            f"{MAX_TIMEOUT_SECONDS}"
+        )
 
     script_directory = Path(__file__).resolve().parent
     results: list[dict[str, object]] = []
@@ -245,8 +253,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        if args.timeout_seconds < 1:
-            raise ManifestError("timeout_seconds must be a positive integer")
         manifest_path = args.manifest.resolve()
         manifest = load_manifest(manifest_path)
         report = run_release_checks(

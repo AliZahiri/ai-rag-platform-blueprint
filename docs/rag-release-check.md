@@ -31,7 +31,8 @@ runner while it encodes the child-process command.
 
 The runner executes gates directly with the current Python interpreter; it does
 not invoke a shell or accept executable paths from the manifest. Each gate has a
-30-second timeout by default, configurable with `--timeout-seconds`.
+30-second timeout by default. `--timeout-seconds` can raise that value for a
+slower environment, but is bounded to a maximum of 300 seconds per gate.
 
 ## Result and exit codes
 

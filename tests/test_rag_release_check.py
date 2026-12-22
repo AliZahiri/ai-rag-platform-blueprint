@@ -187,6 +187,25 @@ class ReleaseCheckRunnerTests(unittest.TestCase):
         self.assertEqual("litellm_preflight.py", Path(command[1]).name)
         self.assertNotIn("shell", runner.call_args.kwargs)
 
+    def test_timeout_is_bounded_before_running_any_gate(self):
+        manifest = validate_manifest(
+            {
+                "schema_version": 1,
+                "checks": [{"id": "routes", "gate": "litellm-preflight"}],
+            }
+        )
+        runner = Mock()
+
+        with self.assertRaisesRegex(ValueError, "between 1 and 300"):
+            run_release_checks(
+                manifest,
+                manifest_directory=ROOT,
+                timeout_seconds=301,
+                runner=runner,
+            )
+
+        runner.assert_not_called()
+
     def test_invalid_route_limit_rejects_release_and_keeps_other_results(self):
         valid_config_path = ROOT / "configs" / "litellm-routes.example.json"
         config = json.loads(valid_config_path.read_text(encoding="utf-8"))

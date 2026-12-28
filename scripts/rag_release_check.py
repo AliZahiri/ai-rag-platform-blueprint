@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -150,6 +151,17 @@ def _decode_gate_report(stdout: str) -> dict[str, object]:
     return report
 
 
+def manifest_sha256(manifest: dict[str, object]) -> str:
+    """Return a stable fingerprint for the validated release policy."""
+    canonical_manifest = json.dumps(
+        manifest,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(canonical_manifest).hexdigest()
+
+
 def run_release_checks(
     manifest: dict[str, object],
     *,
@@ -225,6 +237,7 @@ def run_release_checks(
     status = "error" if errors else "fail" if failed else "pass"
     return {
         "checks": results,
+        "manifest_sha256": manifest_sha256(manifest),
         "schema_version": SCHEMA_VERSION,
         "status": status,
         "summary": {

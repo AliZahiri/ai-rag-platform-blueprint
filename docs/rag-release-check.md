@@ -36,8 +36,12 @@ slower environment, but is bounded to a maximum of 300 seconds per gate.
 
 ## Result and exit codes
 
-The aggregate JSON contains every gate's exit code and parsed report plus a
-summary. Status precedence is `error`, then `fail`, then `pass`:
+The aggregate JSON contains every gate's exit code and parsed report, a summary,
+and `manifest_sha256`. The fingerprint is calculated from the validated,
+canonical JSON manifest, so insignificant whitespace or object-key formatting
+does not change it. Store it with the report to bind release evidence to the
+exact policy that was evaluated. Status precedence is `error`, then `fail`,
+then `pass`:
 
 - `0`: every gate passed;
 - `1`: at least one policy gate rejected the release and no execution error occurred;

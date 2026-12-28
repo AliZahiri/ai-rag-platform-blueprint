@@ -14,6 +14,7 @@ from scripts.rag_release_check import (
     ManifestError,
     load_manifest,
     main,
+    manifest_sha256,
     run_release_checks,
     validate_manifest,
 )
@@ -147,6 +148,27 @@ class ReleaseCheckRunnerTests(unittest.TestCase):
             },
             report["summary"],
         )
+        self.assertEqual(
+            manifest_sha256(load_manifest(EXAMPLE_MANIFEST)),
+            report["manifest_sha256"],
+        )
+
+    def test_manifest_fingerprint_is_stable_when_json_formatting_changes(self):
+        manifest = validate_manifest(
+            {
+                "schema_version": 1,
+                "checks": [
+                    {
+                        "id": "routes",
+                        "gate": "litellm-preflight",
+                        "args": ["configs/litellm-routes.example.json"],
+                    }
+                ],
+            }
+        )
+        reformatted = json.loads(json.dumps(manifest, indent=4))
+
+        self.assertEqual(manifest_sha256(manifest), manifest_sha256(reformatted))
 
     def test_policy_rejection_returns_one(self):
         manifest = {

@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 from typing import Callable
 
 
@@ -196,6 +197,7 @@ def run_release_checks(
             *[str(argument) for argument in args],
         ]
         result: dict[str, object] = {"gate": gate, "id": check_id}
+        started_at = time.monotonic()
         try:
             completed = runner(
                 command,
@@ -229,6 +231,10 @@ def run_release_checks(
                     result["status"] = "error"
             if completed.stderr.strip():
                 result["stderr"] = completed.stderr.strip()
+        result["duration_ms"] = round(
+            max(0.0, (time.monotonic() - started_at) * 1000),
+            3,
+        )
         results.append(result)
 
     passed = sum(result["status"] == "pass" for result in results)
@@ -246,6 +252,7 @@ def run_release_checks(
             "passed": passed,
             "total": len(results),
         },
+        "timeout_seconds": timeout_seconds,
     }
 
 

@@ -152,6 +152,14 @@ class ReleaseCheckRunnerTests(unittest.TestCase):
             manifest_sha256(load_manifest(EXAMPLE_MANIFEST)),
             report["manifest_sha256"],
         )
+        self.assertEqual(30, report["timeout_seconds"])
+        self.assertTrue(
+            all(
+                isinstance(check["duration_ms"], (int, float))
+                and check["duration_ms"] >= 0
+                for check in report["checks"]
+            )
+        )
 
     def test_manifest_fingerprint_is_stable_when_json_formatting_changes(self):
         manifest = validate_manifest(
@@ -205,6 +213,8 @@ class ReleaseCheckRunnerTests(unittest.TestCase):
 
         self.assertEqual("error", report["status"])
         self.assertEqual(1, report["summary"]["errors"])
+        self.assertEqual(3, report["timeout_seconds"])
+        self.assertGreaterEqual(report["checks"][0]["duration_ms"], 0)
         command = runner.call_args.args[0]
         self.assertEqual("litellm_preflight.py", Path(command[1]).name)
         self.assertNotIn("shell", runner.call_args.kwargs)

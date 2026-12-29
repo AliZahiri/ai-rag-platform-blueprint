@@ -37,7 +37,10 @@ slower environment, but is bounded to a maximum of 300 seconds per gate.
 ## Result and exit codes
 
 The aggregate JSON contains every gate's exit code and parsed report, a summary,
-and `manifest_sha256`. The fingerprint is calculated from the validated,
+the configured `timeout_seconds`, and `manifest_sha256`. Each gate result also
+contains its observed `duration_ms`, including timeout and execution-error
+paths. The timing fields make slow or timeout-prone gates visible in archived
+release evidence. The fingerprint is calculated from the validated,
 canonical JSON manifest, so insignificant whitespace or object-key formatting
 does not change it. Store it with the report to bind release evidence to the
 exact policy that was evaluated. Status precedence is `error`, then `fail`,
